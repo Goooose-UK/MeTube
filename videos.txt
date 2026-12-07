@@ -1,3 +1,1 @@
-# Add one YouTube video URL or channel-ID URL per line.
-# Supported videos: youtube.com/watch?v=..., youtu.be/..., youtube.com/shorts/...
-# Supported channels: youtube.com/channel/UC... (opens the channel uploads playlist)
+youtube.com/@Ducks_UK
