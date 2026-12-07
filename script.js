@@ -14,35 +14,40 @@ const sideNav = document.querySelector('#side-nav');
 
 let videos = [];
 let activeFilter = 'all';
+let invalidCount = 0;
+let unsupportedHandleCount = 0;
 
-function parseYouTubeEntry(rawUrl, order) {
+function parseEntry(rawLine, order) {
   try {
-    const url = new URL(rawUrl);
+    const input = /^[a-z][a-z\d+.-]*:\/\//i.test(rawLine) ? rawLine : `https://${rawLine}`;
+    const url = new URL(input);
     const host = url.hostname.toLowerCase().replace(/^www\./, '');
-    const parts = url.pathname.split('/').filter(Boolean);
     const isYouTube = ['youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtube-nocookie.com'].includes(host);
+    const parts = url.pathname.split('/').filter(Boolean);
 
-    // A channel ID can be converted to YouTube's uploads playlist ID (UC… -> UU…).
-    // Playlist embeds then show that channel's uploads without an API key or backend.
+    if (isYouTube && parts[0]?.startsWith('@')) {
+      unsupportedHandleCount += 1;
+      return null;
+    }
+
     if (isYouTube && parts[0] === 'channel' && /^UC[a-zA-Z0-9_-]{22}$/.test(parts[1] || '')) {
       const channelId = parts[1];
-      const label = parts[2] ? decodeURIComponent(parts[2]).replace(/[-_]+/g, ' ') : `Channel ${channelId}`;
-      return { type: 'channel', channelId, playlistId: `UU${channelId.slice(2)}`, title: label, id: channelId, kind: 'channel' };
+      return {
+        type: 'channel', id: channelId, channelId,
+        playlistId: `UU${channelId.slice(2)}`,
+        title: parts[2] ? decodeURIComponent(parts[2]).replace(/[-_]+/g, ' ') : `Channel ${channelId}`,
+        kind: 'channel'
+      };
     }
 
-    let candidate = '';
-    if (host === 'youtu.be') {
-      candidate = parts[0] || '';
-    } else if (isYouTube) {
-      if (url.pathname === '/watch') candidate = url.searchParams.get('v') || '';
-      else if (['shorts', 'embed', 'live', 'v'].includes(parts[0])) candidate = parts[1] || '';
+    let id = '';
+    if (host === 'youtu.be') id = parts[0] || '';
+    else if (isYouTube) {
+      if (url.pathname === '/watch') id = url.searchParams.get('v') || '';
+      else if (['shorts', 'embed', 'live', 'v'].includes(parts[0])) id = parts[1] || '';
     }
-
-    if (!/^[a-zA-Z0-9_-]{11}$/.test(candidate)) return null;
-    return {
-      type: 'video', id: candidate, title: `Video ${order}`,
-      kind: /\/shorts\//i.test(url.pathname) ? 'shorts' : 'standard'
-    };
+    if (!/^[a-zA-Z0-9_-]{11}$/.test(id)) return null;
+    return { type: 'video', id, title: `Video ${order}`, kind: parts[0] === 'shorts' ? 'shorts' : 'standard' };
   } catch {
     return null;
   }
@@ -105,26 +110,28 @@ function createCard(entry) {
 function renderVideos() {
   const query = searchInput.value.trim().toLowerCase();
   const shown = videos.filter(entry => {
-    const searchable = `${entry.title} ${entry.id} ${entry.channelId || ''}`.toLowerCase();
-    const matchesText = searchable.includes(query);
+    const matchesText = `${entry.title} ${entry.id} ${entry.channelId || ''}`.toLowerCase().includes(query);
     const matchesKind = activeFilter === 'all' || entry.kind === activeFilter;
     return matchesText && matchesKind;
   });
   grid.replaceChildren();
-  statusMessage.textContent = '';
-
   if (shown.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'empty-state';
     if (videos.length === 0) {
-      empty.innerHTML = '<strong>Your shelf is waiting for its first video.</strong><br>Add YouTube video links or channel links to <code>videos.txt</code> in the project root, one link per line.';
+      empty.innerHTML = '<strong>Your shelf is waiting for its first video.</strong><br>Add YouTube video links to <code>videos.txt</code>, one link per line. A channel can use its canonical <code>/channel/UC…</code> URL.';
     } else {
       empty.textContent = query ? 'No videos match your search. Try another title or video ID.' : 'No videos in this category yet. Try another filter.';
     }
     grid.append(empty);
-    return;
-  }
-  shown.forEach(entry => grid.append(createCard(entry)));
+  } else shown.forEach(entry => grid.append(createCard(entry)));
+}
+
+function showInputNotice() {
+  const messages = [];
+  if (invalidCount) messages.push(`${invalidCount} invalid ${invalidCount === 1 ? 'entry was' : 'entries were'} skipped.`);
+  if (unsupportedHandleCount) messages.push(`${unsupportedHandleCount} channel handle ${unsupportedHandleCount === 1 ? 'cannot' : 'cannot'} be resolved in a static site. Replace @handle links with individual video URLs, or a canonical youtube.com/channel/UC… URL to embed that channel's uploads.`);
+  statusMessage.textContent = messages.join(' ');
 }
 
 function openEntry(entry, fromHistory = false) {
@@ -135,7 +142,6 @@ function openEntry(entry, fromHistory = false) {
   watchTitle.textContent = title;
   watchId.textContent = isChannel ? `Channel ID: ${entry.channelId} · Uploads playlist` : `Video ID: ${entry.id}`;
   playerFrame.replaceChildren();
-
   const iframe = document.createElement('iframe');
   iframe.src = isChannel
     ? `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(entry.playlistId)}`
@@ -146,8 +152,7 @@ function openEntry(entry, fromHistory = false) {
   iframe.setAttribute('allowfullscreen', '');
   playerFrame.append(iframe);
   document.title = `${title} — MeTube`;
-
-  if (!fromHistory) history.pushState({ entryId: entry.id, type: entry.type }, '', `#watch-${encodeURIComponent(entry.id)}`);
+  if (!fromHistory) history.pushState({ entryId: entry.id }, '', `#watch-${encodeURIComponent(entry.id)}`);
   watchView.scrollIntoView({ block: 'start' });
 }
 
@@ -162,10 +167,7 @@ function closeEntry(updateHistory = true) {
 }
 
 document.querySelector('#back-button').addEventListener('click', () => closeEntry());
-document.querySelector('#search-form').addEventListener('submit', event => {
-  event.preventDefault();
-  renderVideos();
-});
+document.querySelector('#search-form').addEventListener('submit', event => { event.preventDefault(); renderVideos(); });
 searchInput.addEventListener('input', renderVideos);
 filterButtons.forEach(button => button.addEventListener('click', () => {
   activeFilter = button.dataset.filter;
@@ -205,24 +207,52 @@ window.addEventListener('keydown', event => {
   }
 });
 
+async function loadVideoTitles() {
+  const videoEntries = videos.filter(entry => entry.type === 'video');
+  await Promise.all(videoEntries.map(async entry => {
+    try {
+      const url = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${entry.id}`)}&format=json`;
+      const response = await fetch(url);
+      if (!response.ok) return;
+      const data = await response.json();
+      if (typeof data.title === 'string' && data.title.trim()) entry.title = data.title.trim();
+    } catch (error) {
+      // YouTube may block cross-origin metadata requests; keep the useful Video N fallback.
+      console.info(`MeTube could not retrieve a title for ${entry.id}; using its fallback title.`, error);
+    }
+  }));
+  renderVideos();
+  showInputNotice();
+  if (!watchView.hidden && location.hash.startsWith('#watch-')) {
+    const id = decodeURIComponent(location.hash.slice('#watch-'.length));
+    const current = videos.find(entry => entry.id === id);
+    if (current?.type === 'video') {
+      watchTitle.textContent = current.title;
+      document.title = `${current.title} — MeTube`;
+    }
+  }
+}
+
 async function loadVideos() {
   try {
-    const response = await fetch(new URL('./videos.txt', document.baseURI));
+    // Bypass browser caching so edits to videos.txt are fetched on every page load.
+    const url = new URL('./videos.txt', document.baseURI);
+    url.searchParams.set('_', Date.now().toString());
+    const response = await fetch(url, { cache: 'no-store' });
     if (!response.ok) throw new Error(`Could not load videos.txt (${response.status})`);
-    const contents = await response.text();
-    const lines = contents.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
-    let invalidCount = 0;
+    const lines = (await response.text()).split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
     const seen = new Set();
     videos = lines.flatMap(line => {
-      const entry = parseYouTubeEntry(line, seen.size + 1);
+      const entry = parseEntry(line, seen.size + 1);
       if (!entry) { invalidCount += 1; return []; }
-      const uniqueKey = `${entry.type}:${entry.id}`;
-      if (seen.has(uniqueKey)) return [];
-      seen.add(uniqueKey);
+      const key = `${entry.type}:${entry.id}`;
+      if (seen.has(key)) return [];
+      seen.add(key);
       return [entry];
     });
     renderVideos();
-    if (invalidCount > 0) statusMessage.textContent = `${invalidCount} invalid ${invalidCount === 1 ? 'link was' : 'links were'} skipped. For channel uploads, use a channel URL in the format youtube.com/channel/UC… (channel ID links).`;
+    showInputNotice();
+    await loadVideoTitles();
   } catch (error) {
     console.error('MeTube could not load videos.txt:', error);
     statusMessage.textContent = 'Could not load videos.txt. The file must be served from a web server or GitHub Pages; browsers may block it when you open index.html directly as a local file.';
