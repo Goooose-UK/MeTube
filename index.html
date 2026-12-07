@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="Browse your hand-picked video collection on MeTube.">
+  <title>MeTube — your video shelf</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-start">
+      <button class="icon-button menu-button" id="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="side-nav">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+      </button>
+      <a class="brand" href="./" aria-label="MeTube home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="2" y="5" width="28" height="22" rx="8"/><path d="m13 10 9 6-9 6z"/></svg></span>
+        <span class="brand-name">Me<span>Tube</span></span>
+      </a>
+    </div>
+    <form class="search-form" id="search-form" role="search">
+      <label class="visually-hidden" for="search-input">Search videos by title or ID</label>
+      <input id="search-input" name="q" type="search" placeholder="Search your videos" autocomplete="off">
+      <button class="search-button" type="submit" aria-label="Search videos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button>
+    </form>
+    <div class="topbar-end"><span class="profile-mark" aria-label="MeTube guest">M</span></div>
+  </header>
+
+  <div class="app-layout">
+    <aside class="side-nav" id="side-nav" aria-label="Main navigation">
+      <a class="nav-item active" href="#home" data-home-link><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Discover</span></a>
+      <a class="nav-item" href="#collection" data-home-link><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 3v4m8-4v4M8 11h8m-8 4h5"/></svg><span>My collection</span></a>
+      <div class="nav-divider"></div>
+      <p class="nav-caption">YOUR SPACE</p>
+      <p class="nav-note">A little corner for the videos you love.</p>
+    </aside>
+
+    <main id="main-content" tabindex="-1">
+      <section id="browse-view" aria-labelledby="page-title">
+        <div class="welcome-row">
+          <div><p class="eyebrow">YOUR VIDEO SHELF</p><h1 id="page-title">Find your next <span>watch.</span></h1><p class="intro">A collection curated by you, ready whenever you are.</p></div>
+          <div class="welcome-art" aria-hidden="true"><span class="art-spark">✦</span><span class="art-play"><svg viewBox="0 0 24 24"><path d="m9 6 10 6-10 6z"/></svg></span></div>
+        </div>
+
+        <div class="filter-row" aria-label="Filter videos by type">
+          <button class="chip selected" type="button" data-filter="all" aria-pressed="true">All videos</button>
+          <button class="chip" type="button" data-filter="standard" aria-pressed="false">Full length</button>
+          <button class="chip" type="button" data-filter="shorts" aria-pressed="false">Shorts</button>
+        </div>
+
+        <div class="status-message" id="status-message" role="status" aria-live="polite">Loading your video shelf…</div>
+        <div class="video-grid" id="video-grid" aria-label="Videos"></div>
+      </section>
+
+      <section class="watch-view" id="watch-view" aria-labelledby="watch-title" hidden>
+        <button class="back-button" id="back-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11"/></svg> Back to videos</button>
+        <div class="player-frame" id="player-frame"></div>
+        <div class="watch-details"><p class="eyebrow">NOW PLAYING</p><h1 id="watch-title"></h1><p class="video-id" id="watch-id"></p></div>
+      </section>
+    </main>
+  </div>
+  <footer class="site-footer"><span>MeTube</span><span>A personal video shelf · Not affiliated with YouTube</span></footer>
+</body>
+</html>
