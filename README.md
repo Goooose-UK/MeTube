@@ -1,14 +1,16 @@
 # MeTube
 
-MeTube is a small, responsive, static video shelf. It reads a list of YouTube links from `videos.txt`, shows thumbnail cards, and opens an embedded player when a card is selected. It is an independent project and is not affiliated with YouTube.
+MeTube is a responsive, static video shelf. It reads YouTube links from `videos.txt`, shows thumbnail cards for videos, and opens an embedded player when a card is selected. It can also show a channel's uploads through YouTube's playlist embed. MeTube is an independent project and is not affiliated with YouTube.
 
-## Add videos
+## Add videos and channels
 
-Edit `videos.txt` in the project root and add one YouTube URL per line. Standard watch links, `youtu.be` links, and Shorts links are supported. Blank lines and lines beginning with `#` are ignored. Invalid URLs are skipped with a helpful notice; duplicate video IDs appear only once. Titles default to `Video 1`, `Video 2`, and so on because no metadata API is used.
+Edit `videos.txt` in the project root. Add one YouTube URL per line. Standard watch links, `youtu.be` links, Shorts links, and channel URLs are supported. Blank lines and lines beginning with `#` are ignored. Invalid URLs are skipped and duplicates appear only once. Video titles default to `Video 1`, `Video 2`, and so on because no metadata API is used.
+
+For a channel, use its channel-ID URL, for example `https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxxx`. MeTube converts the channel ID's `UC…` prefix to YouTube's uploads playlist ID (`UU…`) and opens that uploads playlist in the embedded player. This uses no API key or backend. Handle URLs such as `youtube.com/@name` do not expose the channel ID in the URL, so use the channel's canonical `/channel/UC…` URL instead. The playlist is rendered and updated by YouTube; videos are browsed in the embedded playlist player rather than expanded into individual MeTube cards.
 
 ## Preview locally
 
-Because browsers may block fetching a text file from a `file://` page, serve the project through a local web server (for example, `python3 -m http.server 8000`) and open `http://localhost:8000`.
+Browsers may block fetching a text file from a `file://` page. Serve the project through a local web server (for example, `python3 -m http.server 8000`) and open `http://localhost:8000`.
 
 ## Publish with GitHub Pages
 
