@@ -1,5 +1,6 @@
 # Add one YouTube video URL per line.
 https://www.youtube.com/watch?v=1alqyDA0uu4
+https://www.youtube.com/watch?v=7CHUtmnAS-k
 https://www.youtube.com/shorts/mb951gCU1WU
 https://youtube.com/shorts/ZGexN714_2w?si=e--y8kcJRxDvYVN1
 https://youtu.be/q78LRgHt_zU?si=rFy3TmSKvgQ_sLKC
@@ -11,6 +12,7 @@ https://www.youtube.com/shorts/HhzMmy9CSk0
 https://youtu.be/pB3RADZ-RMU?si=I90g4Z7rBMrgYvlX
 https://youtu.be/cGPEJKZUy8E?si=zJs9m1AHTm9ApkIo
 https://youtu.be/sqJc45lV5wY?si=liWiDuwl2UZ-8Zro
+https://www.youtube.com/watch?v=8bt7-V6i3ok
 https://www.youtube.com/shorts/O5sm9fKTFQY
 https://youtube.com/shorts/nx8-FG6qr4U?si=c1Ka5vkWUVbsBZGm
 https://www.youtube.com/watch?v=aAkMkVFwAoo
