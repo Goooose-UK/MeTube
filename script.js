@@ -24,16 +24,21 @@ function parseVideoUrl(line, order) {
     const normalized = /^[a-z][a-z\d+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`;
     const url = new URL(normalized);
     const host = url.hostname.toLowerCase().replace(/^www\./, '');
-    if (!['youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtube-nocookie.com', 'youtu.be'].includes(host)) return null;
+
+    if (!['youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtube-nocookie.com', 'youtu.be'].includes(host)) {
+      return null;
+    }
 
     const parts = url.pathname.split('/').filter(Boolean);
     let id = '';
+
     if (host === 'youtu.be') id = parts[0] || '';
     else if (url.pathname === '/watch') id = url.searchParams.get('v') || '';
     else if (['embed', 'shorts', 'live', 'v'].includes(parts[0])) id = parts[1] || '';
 
-    // Only video IDs are accepted; channel and playlist URLs are intentionally not treated as videos.
+    // Only video IDs are accepted; channel and playlist URLs are not treated as videos.
     if (!/^[a-zA-Z0-9_-]{11}$/.test(id)) return null;
+
     return {
       id,
       title: `Video ${order}`,
@@ -106,6 +111,7 @@ function updateStatus() {
 
 function renderVideos() {
   const query = searchInput.value.trim().toLowerCase();
+
   const shown = videos.filter(video => {
     const matchesText = `${video.title} ${video.id}`.toLowerCase().includes(query);
     const matchesKind = activeFilter === 'all' || video.kind === activeFilter;
@@ -242,7 +248,7 @@ async function loadVideoTitles() {
         video.title = data.title.trim();
       }
     } catch {
-      // oEmbed may be unavailable due to cross-origin/network restrictions; keep the Video N fallback.
+      // Keep the Video N fallback if oEmbed is unavailable.
     }
   }));
 
@@ -300,7 +306,7 @@ async function loadVideos() {
   }
 }
 
-// Show the full-screen GIF on page load, then remove it after 8 seconds.
+// Show the full-screen GIF, then remove it after a random delay from 2 to 9 seconds.
 const introOverlay = document.createElement('div');
 introOverlay.className = 'intro-overlay';
 introOverlay.setAttribute('aria-hidden', 'true');
@@ -312,8 +318,10 @@ introGif.alt = '';
 introOverlay.append(introGif);
 document.body.append(introOverlay);
 
+const introDelay = Math.floor(Math.random() * 7000) + 2000;
+
 window.setTimeout(() => {
   introOverlay.remove();
-}, 8000);
+}, introDelay);
 
 loadVideos();
