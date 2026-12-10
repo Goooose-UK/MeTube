@@ -243,4 +243,19 @@ async function loadVideos() {
   }
 }
 
+const introOverlay = document.createElement('div');
+introOverlay.className = 'intro-overlay';
+introOverlay.setAttribute('aria-hidden', 'true');
+
+const introGif = document.createElement('img');
+introGif.src = './assets/Gif.gif';
+introGif.alt = '';
+
+introOverlay.append(introGif);
+document.body.append(introOverlay);
+
+window.setTimeout(() => {
+  introOverlay.remove();
+}, 8000);
+
 loadVideos();
