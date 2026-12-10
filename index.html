@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101114">
   <meta name="description" content="Browse your hand-picked video collection on MeTube.">
-  <title>MeTube</title>
+  <title>MeTube — your video shelf</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="./script.js" defer></script>
 </head>
@@ -20,11 +20,13 @@
         <span class="brand-name">Me<span>Tube</span></span>
       </a>
     </div>
+
     <form class="search-form" id="search-form" role="search">
       <label class="visually-hidden" for="search-input">Search videos by title or ID</label>
       <input id="search-input" name="q" type="search" placeholder="Search your videos" autocomplete="off">
       <button class="search-button" type="submit" aria-label="Search videos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button>
     </form>
+
     <div class="topbar-end"><span class="profile-mark" aria-label="MeTube guest">M</span></div>
   </header>
 
@@ -38,12 +40,17 @@
     </aside>
 
     <main id="main-content" tabindex="-1">
-      <img src="./assets/Gif.gif" alt="Animated GIF">
-
       <section id="browse-view" aria-labelledby="page-title">
         <div class="welcome-row">
-          <div><p class="eyebrow">YOUR VIDEO SHELF</p><h1 id="page-title">Find your next <span>watch.</span></h1><p class="intro">A collection curated by you, ready whenever you are.</p></div>
-          <div class="welcome-art" aria-hidden="true"><span class="art-spark">✦</span><span class="art-play"><svg viewBox="0 0 24 24"><path d="m9 6 10 6-10 6z"/></svg></span></div>
+          <div>
+            <p class="eyebrow">YOUR VIDEO SHELF</p>
+            <h1 id="page-title">Find your next <span>watch.</span></h1>
+            <p class="intro">A collection curated by you, ready whenever you are.</p>
+          </div>
+          <div class="welcome-art" aria-hidden="true">
+            <span class="art-spark">✦</span>
+            <span class="art-play"><svg viewBox="0 0 24 24"><path d="m9 6 10 6-10 6z"/></svg></span>
+          </div>
         </div>
 
         <div class="filter-row" aria-label="Filter videos by type">
@@ -59,10 +66,18 @@
       <section class="watch-view" id="watch-view" aria-labelledby="watch-title" hidden>
         <button class="back-button" id="back-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11"/></svg> Back to videos</button>
         <div class="player-frame" id="player-frame"></div>
-        <div class="watch-details"><p class="eyebrow">NOW PLAYING</p><h1 id="watch-title"></h1><p class="video-id" id="watch-id"></p></div>
+        <div class="watch-details">
+          <p class="eyebrow">NOW PLAYING</p>
+          <h1 id="watch-title"></h1>
+          <p class="video-id" id="watch-id"></p>
+        </div>
       </section>
     </main>
   </div>
-  <footer class="site-footer"><span>MeTube</span><span>A personal video shelf · Not affiliated with YouTube</span></footer>
+
+  <footer class="site-footer">
+    <span>MeTube</span>
+    <span>A personal video shelf · Not affiliated with YouTube</span>
+  </footer>
 </body>
 </html>
